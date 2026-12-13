@@ -1,0 +1,16 @@
+{
+  "name": "North Peak Construction Alliance",
+  "short_name": "North Peak",
+  "description": "Work with North Peak Construction Alliance. Join our construction crew in Ontario, Canada.",
+  "lang": "en",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#05070d",
+  "theme_color": "#05070d",
+  "icons": [
+    { "src": "assets/img/icon-app.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/img/icon-app.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
