@@ -119,14 +119,8 @@ function railEl(paso, pct, esIntro) {
   } else fallbackRail();
   rail.appendChild(el('span', { class: 'rail-top' }, [wordmark(), el('span', { class: 'lang mobile-only' }, langToggle())]));
   rail.appendChild(main);
-  const foot = el('div', { class: 'rail-foot' });
-  if (!esIntro) foot.appendChild(el('div', { class: 'rail-step' }, [
-    el('div', { class: 'num' }, [el('span', {}, tr('paso')), el('b', {}, `${pad(idx)} / ${pad(pasos().length - 1)}`)]),
-    el('div', { class: 'ctx' }, secName(paso)),
-    el('div', { class: 'track' }, el('i', { style: `width:${pct}%` })),
-  ]));
-  foot.appendChild(el('div', { class: 'lang-d' }, langToggle()));
-  rail.appendChild(foot);
+  // El progreso ya se ve en el panel derecho (eyebrow "ABOUT YOU · 01/15"); el riel queda limpio: logo + imagen + idioma.
+  rail.appendChild(el('div', { class: 'rail-foot' }, el('div', { class: 'lang-d' }, langToggle())));
   return rail;
 }
 
