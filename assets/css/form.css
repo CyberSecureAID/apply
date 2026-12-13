@@ -20,7 +20,8 @@
   background-size: 26px 26px; mask-image: linear-gradient(180deg, transparent, #000 40%);
 }
 .rail > * { position: relative; z-index: 1; }
-.wordmark { display: inline-flex; align-items: center; gap: .55rem; font-family: var(--font-disp); font-weight: 700; font-size: 1.15rem; letter-spacing: -.01em; color: #fff; }
+.wordmark { display: inline-flex; align-items: center; gap: .5rem; font-family: var(--font-disp); font-weight: 700; font-size: 1.05rem; letter-spacing: -.01em; color: #0e3a5e; background: #fff; border-radius: 12px; padding: .38rem .78rem .38rem .58rem; box-shadow: 0 6px 18px rgba(5,7,13,.28); }
+.wordmark img { height: 30px; width: auto; display: block; }
 .wordmark .peak { color: var(--gold-on-dark); display: inline-flex; }
 .wordmark .peak svg { width: 22px; height: 22px; display: block; }
 .rail-main, .rail-foot { display: none; }
@@ -150,6 +151,7 @@
 }
 @media (min-width: 920px) { .rail .lang.mobile-only { display: none; } }
 
-/* Portada (tarjeta de presentacion) en la pantalla de bienvenida */
-.intro-hero { display: block; width: 100%; max-width: 680px; height: auto; border-radius: 16px; margin: 0 0 1.6rem; box-shadow: 0 18px 50px rgba(5,7,13,.18); }
-@media (max-width: 919px) { .intro-hero { border-radius: 14px; margin-bottom: 1.1rem; box-shadow: 0 12px 30px rgba(5,7,13,.16); } }
+/* Portada (tarjeta de presentacion): SOLO en movil (en escritorio manda el riel de marca). Sin marco:
+   la imagen ya trae sus esquinas redondeadas; el drop-shadow sigue su forma y da el efecto 3D levantado. */
+.intro-hero { display: block; width: 100%; max-width: 520px; height: auto; margin: .2rem auto 1.3rem; filter: drop-shadow(0 16px 24px rgba(5,7,13,.34)); }
+@media (min-width: 920px) { .intro-hero { display: none; } }

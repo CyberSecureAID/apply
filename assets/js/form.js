@@ -96,7 +96,7 @@ function pasos() {
 const SEC_KEY = { about: 'secAbout', exp: 'secExp', safety: 'secSafety', more: 'secMore', finish: 'secFinish' };
 function secName(p) { return p && p.sec ? tr(SEC_KEY[p.sec]) : ''; }
 function wordmark() {
-  if (BRAND.logo) return el('span', { class: 'wordmark' }, [el('img', { src: BRAND.logo, alt: BRAND.nombre || 'North Peak', style: 'height:26px;width:auto', onerror: function () { this.remove(); } }), BRAND.nombre || 'North Peak']);
+  if (BRAND.logo) return el('span', { class: 'wordmark' }, [el('img', { src: BRAND.logo, alt: BRAND.nombre || 'North Peak', onerror: function () { this.remove(); } }), BRAND.nombre || 'North Peak']);
   return el('span', { class: 'wordmark' }, BRAND.nombre || 'North Peak');
 }
 function setLang(l) { if (l === lang) return; lang = l; document.documentElement.lang = lang; guardar(); render(); }
