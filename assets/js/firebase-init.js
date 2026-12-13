@@ -5,7 +5,7 @@
  * reintenta por un fallo de red, no se crean duplicados. App Check (reCAPTCHA) se activa si hay site key
  * y ademas debe EXIGIRSE para Firestore desde la consola de Firebase.
  */
-import { FIREBASE, APPCHECK } from '../../config/app.config.js?v=3';
+import { FIREBASE, APPCHECK } from '../../config/app.config.js?v=4';
 
 const SDK = '10.14.0';   // version del SDK de Firebase (gstatic). Una sola linea para cambiarla.
 let _ready = null;

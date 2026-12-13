@@ -117,16 +117,16 @@
    ESCRITORIO: dos paneles. El riel se vuelve columna completa.
    ========================================================= */
 @media (min-width: 920px) {
-  .shell { grid-template-columns: minmax(400px, 40%) 1fr; grid-template-rows: 100dvh; }
+  .shell { grid-template-columns: minmax(300px, 30%) 1fr; grid-template-rows: 100dvh; }
   .rail {
     flex-direction: column; align-items: stretch; justify-content: flex-start;
-    height: 100dvh; position: sticky; top: 0; padding: 3rem 3rem 2.5rem;
+    height: 100dvh; position: sticky; top: 0; padding: 1.8rem 1.5rem 1.8rem;
   }
   .rail::after { background-size: 34px 34px; mask-image: none; opacity: .6; }
   .rail .lang { display: none; }                 /* en escritorio el idioma va en el pie del riel */
   .wordmark { font-size: 1.35rem; }
   .wordmark .peak svg { width: 26px; height: 26px; }
-  .rail-main { display: flex; flex-direction: column; margin-top: auto; }
+  .rail-main { display: flex; flex-direction: column; justify-content: center; flex: 1; min-height: 0; gap: 1.4rem; }
   .rail-eyebrow { font-family: var(--font-mono); font-size: .78rem; letter-spacing: .16em; text-transform: uppercase; color: var(--gold-on-dark); margin-bottom: 1rem; }
   .rail-title { font-size: clamp(2rem, 1.2rem + 2.4vw, 2.9rem); font-weight: 700; color: #fff; line-height: 1.08; margin-bottom: 1rem; max-width: 12ch; }
   .rail-sub { color: var(--on-dark-2); font-size: 1.05rem; line-height: 1.6; max-width: 34ch; margin: 0; }
@@ -136,7 +136,7 @@
   .rail-step .ctx { color: var(--on-dark); font-weight: 500; margin-bottom: .6rem; font-size: 1rem; }
   .rail-step .track { height: 4px; background: rgba(255,255,255,.12); border-radius: 999px; overflow: hidden; }
   .rail-step .track i { display: block; height: 100%; background: linear-gradient(90deg, var(--gold-soft), var(--gold-on-dark)); border-radius: 999px; transition: width .3s ease; }
-  .rail-foot { display: flex; flex-direction: column; gap: .7rem; margin-top: 2.5rem; }
+  .rail-foot { display: flex; flex-direction: column; gap: .7rem; margin-top: 1.4rem; }
   .rail-foot .trust { display: flex; align-items: center; gap: .6rem; color: var(--on-dark-2); font-size: .92rem; }
   .rail-foot .trust .d { width: 7px; height: 7px; border-radius: 999px; background: var(--gold-on-dark); flex: 0 0 auto; }
   .rail-foot .lang-d { margin-top: .4rem; }
@@ -155,3 +155,6 @@
    la imagen ya trae sus esquinas redondeadas; el drop-shadow sigue su forma y da el efecto 3D levantado. */
 .intro-hero { display: block; width: 100%; max-width: 520px; height: auto; margin: .2rem auto 1.3rem; filter: drop-shadow(0 16px 24px rgba(5,7,13,.34)); }
 @media (min-width: 920px) { .intro-hero { display: none; } }
+
+/* Imagen vertical del riel (solo escritorio; en movil .rail-main esta oculto) */
+.rail-art { display: block; width: 100%; height: auto; max-height: 62vh; object-fit: contain; margin: 0 auto; filter: drop-shadow(0 18px 34px rgba(0,0,0,.5)); }

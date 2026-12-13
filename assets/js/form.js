@@ -4,7 +4,7 @@
  * MODO DEMO: arma el payload (con la MISMA forma del modelo de datos), lo deja en consola y muestra la
  * pantalla de exito con una referencia. Asi puedes probar todo el recorrido sin servidor.
  */
-import { BRAND, MODO_DEMO } from '../../config/app.config.js?v=3';
+import { BRAND, MODO_DEMO } from '../../config/app.config.js?v=4';
 import { T, PRIVACIDAD } from '../../config/i18n.js?v=3';
 import {
   OFICIOS, ANOS, ZONAS, INGLES, OTROS_IDIOMAS, RADIO, TITULOS,
@@ -111,11 +111,10 @@ function pad(n) { return String(Math.max(0, n)).padStart(2, '0'); }
 
 function railEl(paso, pct, esIntro) {
   const rail = el('aside', { class: 'rail' }, [wordmark(), el('span', { class: 'lang mobile-only' }, langToggle())]);
-  const main = el('div', { class: 'rail-main' }, [
-    el('div', { class: 'rail-eyebrow' }, tr('railEyebrow')),
-    el('h2', { class: 'rail-title' }, tr('railTitle')),
-    el('p', { class: 'rail-sub' }, tr('railSub')),
-  ]);
+  const main = el('div', { class: 'rail-main' });
+  const fallbackRail = () => { if (main.querySelector('.rail-eyebrow')) return; main.insertBefore(el('p', { class: 'rail-sub' }, tr('railSub')), main.firstChild); main.insertBefore(el('h2', { class: 'rail-title' }, tr('railTitle')), main.firstChild); main.insertBefore(el('div', { class: 'rail-eyebrow' }, tr('railEyebrow')), main.firstChild); };
+  if (BRAND.railImage) main.appendChild(el('img', { class: 'rail-art', src: BRAND.railImage, alt: BRAND.nombreLegal || BRAND.nombre || 'North Peak', onerror: function () { this.remove(); fallbackRail(); } }));
+  else fallbackRail();
   if (!esIntro) main.appendChild(el('div', { class: 'rail-step' }, [
     el('div', { class: 'num' }, [el('span', {}, tr('paso')), el('b', {}, `${pad(idx)} / ${pad(pasos().length - 1)}`)]),
     el('div', { class: 'ctx' }, secName(paso)),
@@ -470,7 +469,7 @@ async function enviar() {
  * guarda en Firestore (idempotente por subId). El SDK de Firebase solo se carga aqui, nunca en demo. */
 async function guardarSolicitud(data, subId) {
   if (MODO_DEMO) { console.log('[North Peak · DEMO] solicitud (no enviada):', data); return; }
-  const { guardarCandidato } = await import('./firebase-init.js?v=2');
+  const { guardarCandidato } = await import('./firebase-init.js?v=3');
   await guardarCandidato(data, subId);
 }
 
