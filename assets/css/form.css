@@ -156,5 +156,13 @@
 .intro-hero { display: block; width: 100%; max-width: 520px; height: auto; margin: .2rem auto 1.3rem; filter: drop-shadow(0 16px 24px rgba(5,7,13,.34)); }
 @media (min-width: 920px) { .intro-hero { display: none; } }
 
-/* Imagen vertical del riel (solo escritorio; en movil .rail-main esta oculto) */
-.rail-art { display: block; width: 100%; height: auto; max-height: 62vh; object-fit: contain; margin: 0 auto; filter: drop-shadow(0 18px 34px rgba(0,0,0,.5)); }
+/* Imagen vertical del riel como FONDO a sangre completa (solo escritorio). El logo (arriba) y el idioma
+   (abajo) van encima, sobre un velo oscuro para que se lean. En movil el riel es una barra superior. */
+.rail-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%; }
+.rail-bg, .rail-scrim { display: none; }
+@media (min-width: 920px) {
+  .rail-bg { display: block; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; z-index: 0; }
+  .rail-scrim { display: block; position: absolute; inset: 0; z-index: 0; background: linear-gradient(180deg, rgba(5,7,13,.55) 0%, rgba(5,7,13,.06) 26%, rgba(5,7,13,.12) 56%, rgba(5,7,13,.92) 100%); }
+  .pane.is-intro .body { align-items: center; justify-content: center; }
+  .pane.is-intro .body-in { margin: 0 auto; }
+}

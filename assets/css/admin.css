@@ -118,4 +118,19 @@ table.adm tbody tr:last-child td { border-bottom: 0; }
 .adm-note-item { background: #0d1320; border: 1px solid var(--ad-line); border-radius: 10px; padding: .55rem .7rem; margin-top: .5rem; font-size: .9rem; color: var(--ad-txt); }
 .adm-note-item .m { color: var(--ad-faint); font-size: .74rem; font-family: var(--ad-fmono); margin-top: .25rem; }
 
-@media (max-width: 640px) { table.adm .hide-sm { display: none; } .adm-sheet { width: 100%; } }
+@media (max-width: 640px) {
+  table.adm .hide-sm { display: none; }
+  .adm-sheet { width: 100%; }
+  .adm-top { padding: .6rem 14px; gap: .5rem; }
+  .adm-top .tag { display: none; }
+  .adm-brand .nm { display: none; }          /* en movil solo el logo, para que no se monten las letras */
+  .adm-brand { padding: .3rem; }
+  .adm-session { font-size: .78rem; }
+  .adm-top .out { padding: .3rem .6rem; font-size: .8rem; }
+  .adm-search { flex: 1 1 100%; max-width: none; }
+  .adm-tools .csel { flex: 1 1 calc(50% - .28rem); }
+  .adm-tools .csel .csel-btn { width: 100%; justify-content: space-between; }
+  .adm-spacer { display: none; }
+  .exp-menu { flex: 1 1 100%; }
+  .exp-menu .adm-btn { width: 100%; justify-content: center; }
+}

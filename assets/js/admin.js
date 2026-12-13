@@ -75,7 +75,7 @@ const Len = (list, id) => { const o = list.find((x) => x.id === id); return o ? 
 const sn = (x) => x === 'yes' ? t('si') : x === 'no' ? t('no') : x === 'unknown' ? t('nose') : '—';
 const snEn = (x) => x === 'yes' ? 'Yes' : x === 'no' ? 'No' : x === 'unknown' ? 'Unknown' : '';
 function fecha(r) { try { if (r.createdAt && r.createdAt.toDate) return r.createdAt.toDate().toLocaleString(); if (r.createdAtClient) return new Date(r.createdAtClient).toLocaleString(); } catch (_) {} return '—'; }
-function errText(e) { return ((e && (e.code || e.message)) || 'Error') + (/index/i.test(String(e)) ? ' — crea el índice que pide la consola (F12)' : ''); }
+function errText(e) { return (e && (e.code || e.message)) || 'Something went wrong'; }
 function setMsg(m, tipo) { msg = m; msgTipo = tipo || 'ok'; pintar(); }
 function clasFields(r) { const c = clasificar(r); return { status: c.status, level: c.topLevel || 'none', tags: c.tags, missing: c.missing, wahEstado: c.wah.estado, rulesVersion: c.rulesVersion, processed: true }; }
 function wahTextEn(r) { const w = evaluarWah(r.safety); const m = { vigente: 'valid', vencido: 'expired', 'por-vencer': 'expiring', 'sin-fecha': 'no date', none: 'none', unknown: 'unknown' }; const d = r.safety && r.safety.wah && r.safety.wah.date; return (m[w.estado] || w.estado) + (d ? ' (' + d + ')' : ''); }
@@ -157,10 +157,8 @@ async function cargar(reset) {
   if (demo || cargando) { pintar(); return; }
   cargando = true; if (reset) { rows = []; lastDoc = null; }
   try {
-    const { collection, query, where, orderBy, limit, startAfter, getDocs } = F.fs;
-    const cons = [];
-    if (['ready', 'needs-training', 'not-eligible'].includes(vista)) cons.push(where('status', '==', vista));
-    cons.push(orderBy('createdAt', 'desc'), limit(PAG));
+    const { collection, query, orderBy, limit, startAfter, getDocs } = F.fs;
+    const cons = [orderBy('createdAt', 'desc'), limit(PAG)];   // solo orderBy: usa el indice automatico, sin indices compuestos
     if (lastDoc) cons.push(startAfter(lastDoc));
     const snap = await getDocs(query(collection(F.db, 'candidates'), ...cons));
     snap.forEach((d) => rows.push(Object.assign({ id: d.id }, d.data())));
@@ -201,9 +199,10 @@ async function reclasificar() {
 }
 
 /* ---------- filtros cliente ---------- */
-function filtrar(list) {
+function filtrar(list, withVista) {
   const q = (filtros.q || '').toLowerCase().trim();
   return list.filter((r) => {
+    if (withVista !== false && ['ready', 'needs-training', 'not-eligible'].includes(vista) && r.status !== vista) return false;
     if (filtros.spec && !((r.specialties || []).some((s) => s.trade === filtros.spec))) return false;
     if (filtros.zone && r.region !== filtros.zone) return false;
     if (filtros.level && (r.level || (r.tags && r.tags.level)) !== filtros.level) return false;
@@ -214,7 +213,7 @@ function filtrar(list) {
 }
 
 /* ---------- pintar ---------- */
-function pintar() { if (!user) return; pintarPanel(filtrar(rows)); }
+function pintar() { if (!user) return; pintarPanel(filtrar(rows, true)); }
 function badgeEstado(s) { const m = STATUS_LABELS[s]; return m ? el('span', { class: 'badge ' + m.color }, m[lang]) : el('span', { class: 'badge off' }, '—'); }
 function badgeNivel(lv) { const m = LEVEL_LABELS[lv]; return el('span', { class: 'badge lvl' }, m ? m[lang] : '—'); }
 function badgeWah(r) { const est = r.wahEstado || (r.safety ? evaluarWah(r.safety).estado : 'none'); const cls = est === 'vencido' ? 'exp' : est === 'por-vencer' ? 'soon' : est === 'vigente' ? 'ok' : 'off'; return el('span', { class: 'badge ' + cls }, D[lang].wah[est] || est); }
@@ -235,7 +234,7 @@ function pintarPanel(lista) {
   if (demo) wrap.appendChild(el('div', { class: 'adm-demo' }, t('preview') + ' — ' + lista.length + ' ' + t('shown')));
 
   // estadisticas
-  const all = filtrar(rows);
+  const all = filtrar(rows, false);
   const cnt = (s) => all.filter((r) => (r.status) === s).length;
   wrap.appendChild(el('div', { class: 'adm-stats' }, [
     el('div', { class: 'adm-stat all' }, [el('div', { class: 'n' }, String(all.length) + (hayMas ? '+' : '')), el('div', { class: 'l' }, t('stTotal'))]),
@@ -246,7 +245,7 @@ function pintarPanel(lista) {
 
   // pestañas de vista
   const tabs = [['all', t('all')], ['ready', t('ready')], ['needs-training', t('needs')], ['not-eligible', t('noelig')]];
-  wrap.appendChild(el('div', { class: 'adm-tabs' }, tabs.map(([v, lab]) => el('button', { class: 'adm-tab' + (vista === v ? ' on' : ''), type: 'button', onclick: () => { vista = v; cargar(true); } }, lab))));
+  wrap.appendChild(el('div', { class: 'adm-tabs' }, tabs.map(([v, lab]) => el('button', { class: 'adm-tab' + (vista === v ? ' on' : ''), type: 'button', onclick: () => { vista = v; pintar(); } }, lab))));
 
   // herramientas (buscar + filtros propios + exportar)
   const busca = el('input', { class: 'adm-search', type: 'search', placeholder: t('buscar'), value: filtros.q || '', oninput: (e) => { filtros.q = e.target.value; pintar(); } });
@@ -257,8 +256,7 @@ function pintarPanel(lista) {
   const selPipe = csel(filtros.pipe || '', optTodos(t('fPipe')).concat(PIPE.map((p) => ({ value: p, label: D[lang].pipe[p] }))), (v) => { filtros.pipe = v || null; pintar(); });
   wrap.appendChild(el('div', { class: 'adm-tools' }, [
     busca, selSpec, selZona, selNivel, selPipe,
-    el('span', { style: 'flex:1' }),
-    el('button', { class: 'out', type: 'button', title: t('rerun'), onclick: reclasificar }, '↻ ' + t('rerun')),
+    el('span', { class: 'adm-spacer', style: 'flex:1' }),
     exportMenu(),
   ]));
 
@@ -288,7 +286,7 @@ function pintarPanel(lista) {
 
 /* menu de exportacion */
 function exportMenu() {
-  const wrap = el('div', { class: 'csel' });
+  const wrap = el('div', { class: 'csel exp-menu' });
   const btn = el('button', { class: 'adm-btn gold', type: 'button' }, [t('export') + ' ', el('span', { class: 'csel-car' }, '▼')]);
   btn.addEventListener('click', (e) => { e.stopPropagation(); const open = wrap.classList.contains('open'); document.querySelectorAll('.csel.open').forEach((c) => c.classList.remove('open')); if (!open) wrap.classList.add('open'); });
   const run = (fn) => async (e) => { e.stopPropagation(); wrap.classList.remove('open'); try { const list = await gatherAll(); if (!list.length) { setMsg(t('nada'), 'err'); return; } await fn(list); } catch (err) { setMsg(errText(err), 'err'); } };
@@ -303,12 +301,10 @@ function exportMenu() {
 
 async function gatherAll() {
   if (demo) return filtrar(rows);
-  const { collection, query, where, orderBy, limit, startAfter, getDocs } = F.fs;
+  const { collection, query, orderBy, limit, startAfter, getDocs } = F.fs;
   let all = [], cursor = null, guard = 0;
   while (guard++ < 120) {
-    const cons = [];
-    if (['ready', 'needs-training', 'not-eligible'].includes(vista)) cons.push(where('status', '==', vista));
-    cons.push(orderBy('createdAt', 'desc'), limit(300));
+    const cons = [orderBy('createdAt', 'desc'), limit(300)];
     if (cursor) cons.push(startAfter(cursor));
     const snap = await getDocs(query(collection(F.db, 'candidates'), ...cons));
     snap.forEach((d) => all.push(Object.assign({ id: d.id }, d.data())));

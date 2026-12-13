@@ -110,22 +110,23 @@ function langToggle() {
 function pad(n) { return String(Math.max(0, n)).padStart(2, '0'); }
 
 function railEl(paso, pct, esIntro) {
-  const rail = el('aside', { class: 'rail' }, [wordmark(), el('span', { class: 'lang mobile-only' }, langToggle())]);
+  const rail = el('aside', { class: 'rail' });
   const main = el('div', { class: 'rail-main' });
-  const fallbackRail = () => { if (main.querySelector('.rail-eyebrow')) return; main.insertBefore(el('p', { class: 'rail-sub' }, tr('railSub')), main.firstChild); main.insertBefore(el('h2', { class: 'rail-title' }, tr('railTitle')), main.firstChild); main.insertBefore(el('div', { class: 'rail-eyebrow' }, tr('railEyebrow')), main.firstChild); };
-  if (BRAND.railImage) main.appendChild(el('img', { class: 'rail-art', src: BRAND.railImage, alt: BRAND.nombreLegal || BRAND.nombre || 'North Peak', onerror: function () { this.remove(); fallbackRail(); } }));
-  else fallbackRail();
-  if (!esIntro) main.appendChild(el('div', { class: 'rail-step' }, [
+  const fallbackRail = () => { if (main.querySelector('.rail-eyebrow')) return; main.appendChild(el('div', { class: 'rail-eyebrow' }, tr('railEyebrow'))); main.appendChild(el('h2', { class: 'rail-title' }, tr('railTitle'))); main.appendChild(el('p', { class: 'rail-sub' }, tr('railSub'))); };
+  if (BRAND.railImage) {
+    rail.appendChild(el('img', { class: 'rail-bg', src: BRAND.railImage, alt: '', onerror: function () { this.remove(); const s = rail.querySelector('.rail-scrim'); if (s) s.remove(); fallbackRail(); } }));
+    rail.appendChild(el('div', { class: 'rail-scrim' }));
+  } else fallbackRail();
+  rail.appendChild(el('span', { class: 'rail-top' }, [wordmark(), el('span', { class: 'lang mobile-only' }, langToggle())]));
+  rail.appendChild(main);
+  const foot = el('div', { class: 'rail-foot' });
+  if (!esIntro) foot.appendChild(el('div', { class: 'rail-step' }, [
     el('div', { class: 'num' }, [el('span', {}, tr('paso')), el('b', {}, `${pad(idx)} / ${pad(pasos().length - 1)}`)]),
     el('div', { class: 'ctx' }, secName(paso)),
     el('div', { class: 'track' }, el('i', { style: `width:${pct}%` })),
   ]));
-  rail.appendChild(main);
-  rail.appendChild(el('div', { class: 'rail-foot' }, [
-    el('div', { class: 'trust' }, [el('span', { class: 'd' }), tr('trustOntario')]),
-    el('div', { class: 'trust' }, [el('span', { class: 'd' }), tr('trustPrivacidad')]),
-    el('div', { class: 'lang-d' }, langToggle()),
-  ]));
+  foot.appendChild(el('div', { class: 'lang-d' }, langToggle()));
+  rail.appendChild(foot);
   return rail;
 }
 
@@ -137,7 +138,7 @@ function render() {
   const total = P.length - 1;
   const pct = Math.round((idx / total) * 100);
 
-  const pane = el('section', { class: 'pane' });
+  const pane = el('section', { class: 'pane' + (esIntro ? ' is-intro' : '') });
   if (MODO_DEMO && !esIntro) pane.appendChild(el('div', { class: 'demo-flag' }, lang === 'es' ? 'Modo demostración: la solicitud no se envía todavía' : 'Demo mode: application is not sent yet'));
   if (!esIntro) pane.appendChild(el('div', { class: 'pane-bar' }, el('div', { class: 'prog-track' }, el('div', { class: 'prog-fill', style: `width:${pct}%` }))));
   const bin = el('div', { class: 'body-in' });
