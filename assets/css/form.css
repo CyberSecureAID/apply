@@ -117,7 +117,7 @@
    ESCRITORIO: dos paneles. El riel se vuelve columna completa.
    ========================================================= */
 @media (min-width: 920px) {
-  .shell { grid-template-columns: minmax(300px, 30%) 1fr; grid-template-rows: 100dvh; }
+  .shell { grid-template-columns: minmax(340px, 36%) 1fr; grid-template-rows: 100dvh; }
   .rail {
     flex-direction: column; align-items: stretch; justify-content: flex-start;
     height: 100dvh; position: sticky; top: 0; padding: 1.8rem 1.5rem 1.8rem;
@@ -161,7 +161,7 @@
 .rail-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%; }
 .rail-bg, .rail-scrim { display: none; }
 @media (min-width: 920px) {
-  .rail-bg { display: block; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; z-index: 0; }
+  .rail-bg { display: block; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 42%; z-index: 0; }
   .rail-scrim { display: block; position: absolute; inset: 0; z-index: 0; background: linear-gradient(180deg, rgba(5,7,13,.55) 0%, rgba(5,7,13,.06) 26%, rgba(5,7,13,.12) 56%, rgba(5,7,13,.92) 100%); }
   .pane.is-intro .body { align-items: center; justify-content: center; }
   .pane.is-intro .body-in { margin: 0 auto; }

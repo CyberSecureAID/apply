@@ -82,6 +82,8 @@ function wahTextEn(r) { const w = evaluarWah(r.safety); const m = { vigente: 'va
 function langBtn() { return el('button', { class: 'out', type: 'button', onclick: () => { lang = lang === 'es' ? 'en' : 'es'; reRender(); } }, lang === 'es' ? 'EN' : 'ES'); }
 function reRender() { if (user) pintar(); else pintarLogin(); }
 document.addEventListener('click', () => document.querySelectorAll('.csel.open').forEach((c) => c.classList.remove('open')));
+const mq = window.matchMedia('(max-width: 640px)');   // en movil la tabla se vuelve tarjetas
+mq.addEventListener('change', () => { if (user) pintar(); });
 
 /* select propio (menu oscuro, alineado a la izquierda) */
 function csel(current, options, onPick, extra) {
@@ -263,8 +265,9 @@ function pintarPanel(lista) {
   if (msg) wrap.appendChild(el('div', { class: 'adm-msg ' + msgTipo }, msg));
   wrap.appendChild(el('div', { class: 'adm-count' }, `${lista.length} ${t('shown')}`));
 
-  // tabla
+  // tabla (escritorio) / tarjetas (movil)
   if (!lista.length) wrap.appendChild(el('div', { class: 'adm-tablewrap' }, el('div', { class: 'adm-empty' }, t('nada'))));
+  else if (mq.matches) wrap.appendChild(el('div', { class: 'adm-cards' }, lista.map((r) => tarjeta(r))));
   else {
     const head = el('tr', {}, [t('ref'), t('nombre'), t('tel'), t('estado'), t('nivel'), t('espec'), t('zona'), 'WAH', t('creado')].map((h, i) => el('th', i >= 5 ? { class: 'hide-sm' } : {}, h)));
     const body = el('tbody', {}, lista.map((r) => el('tr', { onclick: () => ficha(r) }, [
@@ -312,6 +315,16 @@ async function gatherAll() {
     if (snap.size < 300) break;
   }
   return filtrar(all);
+}
+
+/* tarjeta de candidato (vista movil): sin desfase ni telefono partido */
+function tarjeta(r) {
+  const trades = (r.specialties || []).map((s) => L(OFICIOS, s.trade)).join(', ');
+  return el('div', { class: 'adm-card', onclick: () => ficha(r) }, [
+    el('div', { class: 'adm-card-top' }, [el('div', { class: 'adm-card-name' }, `${r.firstName || ''} ${r.lastName || ''}`.trim() || '—'), badgeEstado(r.status)]),
+    el('div', { class: 'adm-card-meta' }, [el('span', { class: 'adm-ref' }, r.ref || r.id.slice(0, 7)), el('span', {}, r.phone || '—')]),
+    el('div', { class: 'adm-card-badges' }, [badgeNivel(r.level || (r.tags && r.tags.level)), badgeWah(r), trades ? el('span', { class: 'adm-card-trades' }, trades) : null]),
+  ]);
 }
 
 /* ---------- ficha ---------- */
