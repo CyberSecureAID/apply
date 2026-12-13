@@ -1,0 +1,151 @@
+/* form.css — layout CORPORATIVO de dos paneles. Escritorio: riel de marca oscuro (izq) + formulario (der).
+ * Movil: el riel colapsa a una barra superior compacta y el formulario ocupa el ancho. Responsivo real. */
+
+.shell { min-height: 100dvh; display: grid; grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+
+/* ---------------- RIEL DE MARCA ---------------- */
+.rail {
+  position: relative; overflow: hidden; color: var(--on-dark);
+  background:
+    radial-gradient(130% 80% at 85% -10%, rgba(228,197,103,.16), transparent 55%),
+    linear-gradient(160deg, #0a0e17 0%, var(--dark) 60%);
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: .85rem 16px; border-bottom: 1px solid rgba(228,197,103,.28);
+}
+/* motivo "plano": hairlines doradas muy tenues */
+.rail::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .5;
+  background-image: linear-gradient(90deg, rgba(228,197,103,.05) 1px, transparent 1px),
+                    linear-gradient(rgba(228,197,103,.05) 1px, transparent 1px);
+  background-size: 26px 26px; mask-image: linear-gradient(180deg, transparent, #000 40%);
+}
+.rail > * { position: relative; z-index: 1; }
+.wordmark { display: inline-flex; align-items: center; gap: .55rem; font-family: var(--font-disp); font-weight: 700; font-size: 1.15rem; letter-spacing: -.01em; color: #fff; }
+.wordmark .peak { color: var(--gold-on-dark); display: inline-flex; }
+.wordmark .peak svg { width: 22px; height: 22px; display: block; }
+.rail-main, .rail-foot { display: none; }
+/* toggle de idioma SEGMENTADO EN | ES (rectangular con bordes redondeados, no pildora) */
+.lang-seg { display: inline-flex; border: 1.5px solid rgba(255,255,255,.22); border-radius: 10px; overflow: hidden; background: rgba(255,255,255,.05); }
+.seg-opt { min-height: 40px; min-width: 46px; padding: 0 .7rem; border: 0; border-right: 1.5px solid rgba(255,255,255,.14); background: transparent; color: var(--on-dark-2); font-family: var(--font-body); font-weight: 700; font-size: .85rem; letter-spacing: .04em; cursor: pointer; transition: background-color .12s, color .12s; }
+.seg-opt:last-child { border-right: 0; }
+.seg-opt.on { background: var(--gold-on-dark); color: #1b1503; }
+.seg-opt:not(.on):hover { color: #fff; background: rgba(255,255,255,.06); }
+
+/* ---------------- PANEL DE FORMULARIO ---------------- */
+.pane { display: flex; flex-direction: column; min-width: 0; background: var(--paper); }
+.pane-bar { padding: .7rem 16px 0; }
+.demo-flag { background: #fbf2cf; border-bottom: 1px solid #e6cf84; color: #6b5200; font-size: .76rem; font-weight: 600; text-align: center; padding: .3rem 16px; letter-spacing: .01em; }
+.prog-track { height: 6px; background: rgba(0,0,0,.08); border-radius: 999px; overflow: hidden; }
+.prog-fill { height: 100%; background: linear-gradient(90deg, var(--gold-soft), var(--gold)); border-radius: 999px; transition: width .3s ease; }
+.prog-txt { font-family: var(--font-mono); font-size: .82rem; color: var(--ink-2); margin-top: .4rem; letter-spacing: .04em; }
+
+.body { flex: 1; padding: 1.15rem 16px 1.4rem; }
+.body-in { max-width: var(--maxq); margin: 0 auto; width: 100%; }
+.q-eyebrow { font-family: var(--font-mono); font-size: .74rem; letter-spacing: .13em; text-transform: uppercase; color: var(--gold); margin: 0 0 .45rem; font-weight: 600; }
+.q-title { font-size: clamp(1.35rem, 1.05rem + 1.7vw, 1.95rem); font-weight: 700; margin: 0 0 .5rem; color: var(--ink); overflow-wrap: break-word; line-height: 1.18; }
+.q-title:focus { outline: none; }
+.q-trade { color: var(--gold); }
+
+/* opciones */
+.opts { display: flex; flex-direction: column; gap: .65rem; margin: .3rem 0 0; }
+.opts.grid { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; }
+.opt {
+  position: relative; display: flex; align-items: center; gap: .85rem; width: 100%;
+  min-height: var(--tap); padding: 1rem 1.05rem; text-align: left;
+  background: var(--surface); border: 1.5px solid var(--line); border-radius: var(--r);
+  font-family: var(--font-body); font-size: 1.08rem; font-weight: 500; color: var(--ink); cursor: pointer;
+  transition: border-color .14s ease, box-shadow .14s ease, transform .08s ease, background-color .14s ease;
+}
+.opt:hover { border-color: var(--gold-soft); box-shadow: 0 4px 14px rgba(5,7,13,.06); }
+.opt:active { transform: translateY(1px); }
+.opt .ic { flex: 0 0 auto; width: 30px; height: 30px; color: var(--ink-2); }
+.opt .ic svg { width: 30px; height: 30px; display: block; }
+.opt .tx { flex: 1; line-height: 1.3; }
+.opt .exp { display: block; font-size: .9rem; font-weight: 400; color: var(--ink-2); margin-top: .15rem; }
+.opt .mark { flex: 0 0 auto; width: 24px; height: 24px; border: 1.5px solid var(--line-2); border-radius: 999px; display: grid; place-items: center; color: #fff; }
+.opt.multi .mark { border-radius: 7px; }
+.opt.sel { border-color: var(--gold); background: var(--gold-tint); box-shadow: 0 0 0 1px var(--gold); }
+.opt.sel .ic { color: var(--gold); }
+.opt.sel .mark { background: var(--gold); border-color: var(--gold); }
+.opt.sel .mark::after { content: '✓'; font-size: .95rem; font-weight: 700; }
+.opts.grid .opt { flex-direction: column; align-items: flex-start; gap: .45rem; min-height: 88px; justify-content: center; padding: .85rem .9rem; font-size: 1.02rem; }
+.opts.grid .opt .ic, .opts.grid .opt .ic svg { width: 26px; height: 26px; }
+.opts.grid .opt .tx { line-height: 1.2; }
+.opts.grid .opt .mark { position: absolute; top: 9px; right: 9px; width: 20px; height: 20px; }
+
+/* sub-bloques */
+.block { background: var(--surface); border: 1.5px solid var(--line); border-radius: var(--r-lg); padding: 1.1rem; margin-bottom: 1rem; }
+.block > h3 { font-family: var(--font-disp); font-size: 1.12rem; margin-bottom: .1rem; }
+.block .nombre-en { color: var(--ink-2); }
+.block .opts { margin-top: .7rem; }
+
+/* navegacion */
+.nav { position: sticky; bottom: 0; display: flex; gap: .8rem; justify-content: flex-end; align-items: center;
+  padding: .9rem 16px calc(.9rem + env(safe-area-inset-bottom)); background: rgba(239,236,228,.9); backdrop-filter: blur(8px); border-top: 1px solid var(--line); }
+.nav .inner { max-width: var(--maxq); margin: 0 auto; width: 100%; display: flex; gap: .8rem; }
+.nav .btn.next { flex: 1; }
+.nav .btn.back { flex: 0 0 auto; min-width: 120px; }
+
+/* consentimiento */
+.consent-box { background: var(--surface); border: 1.5px solid var(--line); border-radius: var(--r-lg); padding: 1.1rem 1.2rem; margin-bottom: 1rem; color: var(--ink-2); font-size: 1rem; line-height: 1.6; }
+.consent-check { display: flex; gap: .85rem; align-items: flex-start; padding: 1.1rem; border: 1.5px solid var(--line-2); border-radius: var(--r); background: var(--surface); cursor: pointer; }
+.consent-check input { width: 26px; height: 26px; margin: .05rem 0 0; flex: 0 0 auto; accent-color: var(--gold); }
+.consent-check.sel { border-color: var(--gold); background: var(--gold-tint); box-shadow: 0 0 0 1px var(--gold); }
+.consent-check span { font-weight: 600; font-size: 1.05rem; color: var(--ink); }
+
+/* revision */
+.rev { list-style: none; padding: 0; margin: 0; background: var(--surface); border: 1.5px solid var(--line); border-radius: var(--r-lg); overflow: hidden; }
+.rev li { display: flex; justify-content: space-between; gap: 1.2rem; padding: .85rem 1.1rem; border-bottom: 1px solid var(--line); }
+.rev li:last-child { border-bottom: 0; }
+.rev .k { color: var(--ink-2); font-size: .95rem; }
+.rev .v { font-weight: 600; text-align: right; }
+
+/* intro */
+.intro-wrap { max-width: var(--maxq); margin: 0 auto; }
+.intro-wrap .lead { font-size: 1.15rem; color: var(--ink-2); margin-bottom: 1.6rem; }
+
+/* exito */
+.exito { max-width: 540px; margin: 0 auto; text-align: center; padding: 1.5rem 0; }
+.exito .tick { width: 76px; height: 76px; border-radius: 999px; background: var(--ok); color: #fff; font-size: 2.4rem; display: grid; place-items: center; margin: 0 auto 1.3rem; box-shadow: 0 10px 30px rgba(28,125,65,.28); }
+.exito .ref { font-family: var(--font-mono); font-size: 1.9rem; font-weight: 600; letter-spacing: .1em; background: var(--surface); border: 1.5px dashed var(--gold); border-radius: var(--r); padding: .75rem 1.1rem; display: inline-block; margin: .5rem 0 1.1rem; color: var(--ink); }
+.exito p { color: var(--ink-2); margin: 0 auto 1rem; max-width: 460px; }
+
+.contador { font-family: var(--font-mono); font-size: .8rem; color: var(--ink-3); text-align: right; margin-top: .4rem; letter-spacing: .03em; }
+
+/* =========================================================
+   ESCRITORIO: dos paneles. El riel se vuelve columna completa.
+   ========================================================= */
+@media (min-width: 920px) {
+  .shell { grid-template-columns: minmax(400px, 40%) 1fr; grid-template-rows: 100dvh; }
+  .rail {
+    flex-direction: column; align-items: stretch; justify-content: flex-start;
+    height: 100dvh; position: sticky; top: 0; padding: 3rem 3rem 2.5rem;
+  }
+  .rail::after { background-size: 34px 34px; mask-image: none; opacity: .6; }
+  .rail .lang { display: none; }                 /* en escritorio el idioma va en el pie del riel */
+  .wordmark { font-size: 1.35rem; }
+  .wordmark .peak svg { width: 26px; height: 26px; }
+  .rail-main { display: flex; flex-direction: column; margin-top: auto; }
+  .rail-eyebrow { font-family: var(--font-mono); font-size: .78rem; letter-spacing: .16em; text-transform: uppercase; color: var(--gold-on-dark); margin-bottom: 1rem; }
+  .rail-title { font-size: clamp(2rem, 1.2rem + 2.4vw, 2.9rem); font-weight: 700; color: #fff; line-height: 1.08; margin-bottom: 1rem; max-width: 12ch; }
+  .rail-sub { color: var(--on-dark-2); font-size: 1.05rem; line-height: 1.6; max-width: 34ch; margin: 0; }
+  .rail-step { margin-top: 2.2rem; }
+  .rail-step .num { font-family: var(--font-mono); font-size: .9rem; color: var(--on-dark-2); letter-spacing: .06em; margin-bottom: .5rem; display: flex; justify-content: space-between; }
+  .rail-step .num b { color: var(--gold-on-dark); font-weight: 600; }
+  .rail-step .ctx { color: var(--on-dark); font-weight: 500; margin-bottom: .6rem; font-size: 1rem; }
+  .rail-step .track { height: 4px; background: rgba(255,255,255,.12); border-radius: 999px; overflow: hidden; }
+  .rail-step .track i { display: block; height: 100%; background: linear-gradient(90deg, var(--gold-soft), var(--gold-on-dark)); border-radius: 999px; transition: width .3s ease; }
+  .rail-foot { display: flex; flex-direction: column; gap: .7rem; margin-top: 2.5rem; }
+  .rail-foot .trust { display: flex; align-items: center; gap: .6rem; color: var(--on-dark-2); font-size: .92rem; }
+  .rail-foot .trust .d { width: 7px; height: 7px; border-radius: 999px; background: var(--gold-on-dark); flex: 0 0 auto; }
+  .rail-foot .lang-d { margin-top: .4rem; }
+
+  .pane-bar { display: none; }                   /* en escritorio el progreso vive en el riel */
+  .body { padding: 3.2rem 3rem 2rem; display: flex; align-items: flex-start; }
+  .body-in { margin: 0; }
+  .nav { background: transparent; backdrop-filter: none; border-top: 1px solid var(--line); padding: 1.1rem 3rem calc(1.1rem + env(safe-area-inset-bottom)); }
+  .nav .inner { margin: 0; max-width: var(--maxq); }
+  .opts.grid { grid-template-columns: repeat(3, 1fr); }
+  .intro-wrap .lead { font-size: 1.25rem; }
+}
+@media (min-width: 920px) { .rail .lang.mobile-only { display: none; } }

@@ -1,0 +1,63 @@
+rules_version = '2';
+/* firestore.rules — SEGURIDAD de la base.
+ *
+ *  - El PUBLICO (cualquiera con el enlace) SOLO puede CREAR una solicitud, y solo si es valida
+ *    (tipos, longitudes, consentimiento aceptado, y SIN campos de administrador). Nunca puede leer,
+ *    editar ni borrar: asi nadie saca la lista de candidatos ni manipula una categoria.
+ *  - Solo los ADMINISTRADORES autorizados (su UID esta en la coleccion /admins) pueden leer, editar
+ *    y borrar. Para dar de alta a un admin: en la consola de Firebase, Firestore, crea el documento
+ *    admins/<UID-del-usuario> (el UID sale de Authentication). Nada de esto se toca desde el navegador.
+ *  - Ademas, activa App Check (reCAPTCHA) para Firestore en la consola: eso corta bots y scripts.
+ */
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function esAdmin() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    // Campos que el publico puede enviar. Cualquier otro campo (status, pipeline, notes, level...) hace
+    // que la escritura se RECHACE: el candidato no puede inyectar su categoria.
+    function camposPublicos() {
+      return ['ref', 'createdAt', 'createdAtClient', 'processed', 'lang',
+              'firstName', 'lastName', 'phone', 'email',
+              'authorizedToWork', 'region', 'city',
+              'english', 'otherLanguages',
+              'driverLicense', 'vehicleAvailable', 'travelRadius',
+              'union', 'unionName',
+              'specialties', 'title', 'certOfQualification',
+              'safety', 'operatesMachinery', 'machinery', 'machineryList',
+              'availability', 'summary', 'consent', 'utm'];
+    }
+
+    function solicitudValida(d) {
+      return d.keys().hasOnly(camposPublicos())
+        && d.firstName is string && d.firstName.size() >= 1 && d.firstName.size() <= 80
+        && d.lastName is string && d.lastName.size() >= 1 && d.lastName.size() <= 80
+        && d.phone is string && d.phone.size() >= 7 && d.phone.size() <= 30
+        && (!('email' in d) || (d.email is string && d.email.size() <= 120))
+        && d.authorizedToWork is bool
+        && d.specialties is list && d.specialties.size() <= 30
+        && d.summary is string && d.summary.size() <= 400
+        && d.consent is map && d.consent.accepted == true
+        && d.processed == false;
+    }
+
+    match /candidates/{id} {
+      allow create: if solicitudValida(request.resource.data);   // App Check se exige en la consola
+      allow read, update, delete: if esAdmin();
+    }
+
+    // Lista de administradores: solo lectura para admins; el alta se hace a mano en la consola.
+    match /admins/{uid} {
+      allow read: if esAdmin();
+      allow write: if false;
+    }
+
+    // Todo lo demas, cerrado.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

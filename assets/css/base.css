@@ -1,0 +1,90 @@
+/* base.css — sistema de diseño North Peak (corporativo). Negro azulado + papel cálido + dorado.
+ * Tipografia: Space Grotesk (titulos), Inter (cuerpo/UI), IBM Plex Mono (datos/referencia).
+ * Accesible WCAG 2.2 AA: contraste alto, foco visible, objetivos tactiles grandes, respeta reduce-motion. */
+:root {
+  /* marca */
+  --ink:        #15181f;     /* texto principal sobre claro (~14:1) */
+  --ink-2:      #5a616e;     /* texto secundario AA */
+  --ink-3:      #8a909c;
+  --paper:      #efece4;     /* fondo cálido tipo papel (no blanco puro) */
+  --surface:    #ffffff;
+  --surface-2:  #f6f3ec;
+  --line:       #ddd8cd;
+  --line-2:     #cfc9bb;
+  --gold:       #9a7817;     /* dorado para texto/borde sobre claro (AA) */
+  --gold-soft:  #c9a24b;
+  --gold-tint:  #f7efdb;
+  /* panel oscuro de marca */
+  --dark:       #05070d;
+  --dark-2:     #0b0f18;
+  --dark-line:  #1d2431;
+  --on-dark:    #eaf1ff;
+  --on-dark-2:  #9aa6bc;
+  --gold-on-dark: #e4c567;
+  /* estado */
+  --ok:   #1c7d41;
+  --err:  #b4231f;
+  --err-bg: #fbe9e8;
+  --focus: #2f6bff;
+  /* medidas */
+  --tap: 56px;
+  --r: 12px;
+  --r-lg: 18px;
+  --fs: 17px;
+  --maxq: 620px;            /* ancho de lectura del formulario */
+  --font-disp: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  background: var(--paper); color: var(--ink);
+  font-family: var(--font-body); font-size: var(--fs); line-height: 1.55;
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+}
+h1, h2, h3 { font-family: var(--font-disp); line-height: 1.12; margin: 0; font-weight: 700; letter-spacing: -0.02em; }
+p { margin: 0 0 1rem; }
+.mono { font-family: var(--font-mono); }
+
+/* botones */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  min-height: var(--tap); padding: 0 1.5rem;
+  font-family: var(--font-body); font-size: 1rem; font-weight: 600; letter-spacing: .01em;
+  border: 1.5px solid transparent; border-radius: var(--r); cursor: pointer;
+  -webkit-tap-highlight-color: transparent; transition: transform .08s ease, background-color .15s ease, border-color .15s ease, box-shadow .15s ease;
+}
+.btn:active { transform: translateY(1px); }
+.btn-primary { background: var(--ink); color: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.18); }
+.btn-primary:hover { background: #22262f; box-shadow: 0 6px 18px rgba(5,7,13,.22); }
+.btn-primary:disabled { background: #b4b0a6; color: #efeee9; cursor: default; box-shadow: none; }
+.btn-ghost { background: transparent; color: var(--ink); border-color: var(--line-2); }
+.btn-ghost:hover { border-color: var(--ink-2); background: rgba(0,0,0,.02); }
+.btn-gold { background: linear-gradient(180deg, #e9c979, var(--gold-soft)); color: #2a2208; border-color: #b58f34; font-weight: 700; }
+.btn-gold:hover { filter: brightness(1.03); }
+
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 8px; }
+
+/* campos */
+.field { display: block; margin: 0 0 1.1rem; }
+.field label { display: block; font-weight: 600; margin-bottom: .45rem; font-size: .98rem; color: var(--ink); }
+.input {
+  width: 100%; min-height: var(--tap); padding: .8rem 1rem;
+  font-family: var(--font-body); font-size: 1.1rem; color: var(--ink);
+  background: var(--surface); border: 1.5px solid var(--line-2); border-radius: var(--r);
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+.input::placeholder { color: var(--ink-3); }
+.input:focus { outline: none; border-color: var(--focus); box-shadow: 0 0 0 3px rgba(47,107,255,.18); }
+.input.err { border-color: var(--err); }
+textarea.input { min-height: 130px; resize: vertical; line-height: 1.5; }
+
+.msg-err { color: var(--err); background: var(--err-bg); border: 1px solid #efc3c1; border-left: 4px solid var(--err);
+  padding: .65rem .8rem; border-radius: 10px; font-size: .97rem; font-weight: 600; margin-top: .6rem; }
+.ayuda { color: var(--ink-2); font-size: 1rem; margin: 0 0 1.1rem; }
+
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.hp-wrap { position: absolute !important; left: -9999px !important; top: 0; width: 1px; height: 1px; overflow: hidden; }
+@media (prefers-reduced-motion: reduce) { * { animation-duration: .001ms !important; transition-duration: .001ms !important; } }

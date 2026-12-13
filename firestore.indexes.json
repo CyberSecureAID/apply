@@ -1,0 +1,35 @@
+{
+  "_comentario": "Indices compuestos para los filtros del panel (paginar por createdAt + filtros). Si una combinacion de filtros no esta aqui, Firestore mostrara en la consola un enlace para crear el indice exacto que falta con un clic. Despliega con: firebase deploy --only firestore:indexes",
+  "indexes": [
+    { "collectionGroup": "candidates", "queryScope": "COLLECTION", "fields": [
+      { "fieldPath": "processed", "order": "ASCENDING" },
+      { "fieldPath": "createdAt", "order": "DESCENDING" } ] },
+    { "collectionGroup": "candidates", "queryScope": "COLLECTION", "fields": [
+      { "fieldPath": "status", "order": "ASCENDING" },
+      { "fieldPath": "createdAt", "order": "DESCENDING" } ] },
+    { "collectionGroup": "candidates", "queryScope": "COLLECTION", "fields": [
+      { "fieldPath": "pipeline", "order": "ASCENDING" },
+      { "fieldPath": "createdAt", "order": "DESCENDING" } ] },
+    { "collectionGroup": "candidates", "queryScope": "COLLECTION", "fields": [
+      { "fieldPath": "tags.zone", "order": "ASCENDING" },
+      { "fieldPath": "createdAt", "order": "DESCENDING" } ] },
+    { "collectionGroup": "candidates", "queryScope": "COLLECTION", "fields": [
+      { "fieldPath": "tags.level", "order": "ASCENDING" },
+      { "fieldPath": "createdAt", "order": "DESCENDING" } ] },
+    { "collectionGroup": "candidates", "queryScope": "COLLECTION", "fields": [
+      { "fieldPath": "tags.union", "order": "ASCENDING" },
+      { "fieldPath": "createdAt", "order": "DESCENDING" } ] },
+    { "collectionGroup": "candidates", "queryScope": "COLLECTION", "fields": [
+      { "fieldPath": "status", "order": "ASCENDING" },
+      { "fieldPath": "tags.level", "order": "ASCENDING" },
+      { "fieldPath": "createdAt", "order": "DESCENDING" } ] },
+    { "collectionGroup": "candidates", "queryScope": "COLLECTION", "fields": [
+      { "fieldPath": "tags.specialties", "arrayConfig": "CONTAINS" },
+      { "fieldPath": "createdAt", "order": "DESCENDING" } ] },
+    { "collectionGroup": "candidates", "queryScope": "COLLECTION", "fields": [
+      { "fieldPath": "tags.specialties", "arrayConfig": "CONTAINS" },
+      { "fieldPath": "status", "order": "ASCENDING" },
+      { "fieldPath": "createdAt", "order": "DESCENDING" } ] }
+  ],
+  "fieldOverrides": []
+}
