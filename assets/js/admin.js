@@ -9,6 +9,7 @@ import { clasificar, evaluarWah } from './classify.js?v=1';
 import { STATUS_LABELS, LEVEL_LABELS, MISSING_LABELS } from '../../config/rules.js?v=1';
 import { OFICIOS, ZONAS, INGLES, OTROS_IDIOMAS, RADIO, DISPONIBILIDAD, TITULOS, ANOS, MAQUINARIA } from '../../config/trades.js?v=3';
 import { BRAND } from '../../config/app.config.js?v=4';
+import { buildCSV, buildTXT, buildXLSX, buildPDF, candidateText } from './export.js?v=1';
 
 const PAG = 50;
 let F = null, user = null, lang = 'en', demo = false;
@@ -20,7 +21,7 @@ const D = {
     acceso: 'Admin sign in', accesoTxt: 'Enter with your authorized account.', sesion: 'Active session', preview: 'Preview mode · sample data',
     noAutor: 'This account is not an administrator. Ask to be added to /admins.', noConfig: 'Firebase is not configured yet. Paste your config in config/app.config.js.',
     all: 'All', ready: 'Ready', needs: 'Needs training', noelig: 'Not eligible',
-    buscar: 'Search name, phone or ref', export: 'Export', excel: 'Excel (.xlsx)', csv: 'CSV (.csv)', txt: 'Text (.txt)',
+    buscar: 'Search name, phone or ref', export: 'Export', excel: 'Excel (.xlsx)', csv: 'CSV (.csv)', txt: 'Text (.txt)', pdf: 'PDF (.pdf)', copiar: 'Copy', copiarTodo: 'Copy all info', copiado: 'Copied ✓',
     rerun: 'Re-run rules', rerunConfirm: 'Re-apply the current rules to every applicant?', refresh: 'Refresh',
     fSpec: 'Specialty', fZone: 'Zone', fLevel: 'Level', fPipe: 'Stage', todos: 'All',
     nada: 'No applicants to show.', ref: 'Ref', nombre: 'Name', tel: 'Phone', estado: 'Status', nivel: 'Level', espec: 'Specialties', zona: 'Zone', creado: 'Received',
@@ -38,7 +39,7 @@ const D = {
     acceso: 'Acceso de administrador', accesoTxt: 'Entra con tu cuenta autorizada.', sesion: 'Sesión activa', preview: 'Vista previa · datos de muestra',
     noAutor: 'Esta cuenta no es administradora. Pide que te agreguen a /admins.', noConfig: 'Firebase aún no está configurado. Pega tu config en config/app.config.js.',
     all: 'Todos', ready: 'Listos', needs: 'Falta capacitación', noelig: 'No elegibles',
-    buscar: 'Buscar nombre, teléfono o ref', export: 'Exportar', excel: 'Excel (.xlsx)', csv: 'CSV (.csv)', txt: 'Texto (.txt)',
+    buscar: 'Buscar nombre, teléfono o ref', export: 'Exportar', excel: 'Excel (.xlsx)', csv: 'CSV (.csv)', txt: 'Texto (.txt)', pdf: 'PDF (.pdf)', copiar: 'Copiar', copiarTodo: 'Copiar toda la info', copiado: 'Copiado ✓',
     rerun: 'Reclasificar', rerunConfirm: '¿Reaplicar las reglas actuales a todos los candidatos?', refresh: 'Actualizar',
     fSpec: 'Especialidad', fZone: 'Zona', fLevel: 'Nivel', fPipe: 'Etapa', todos: 'Todos',
     nada: 'No hay candidatos para mostrar.', ref: 'Ref', nombre: 'Nombre', tel: 'Teléfono', estado: 'Estado', nivel: 'Nivel', espec: 'Especialidades', zona: 'Zona', creado: 'Recibido',
@@ -294,6 +295,7 @@ function exportMenu() {
   btn.addEventListener('click', (e) => { e.stopPropagation(); const open = wrap.classList.contains('open'); document.querySelectorAll('.csel.open').forEach((c) => c.classList.remove('open')); if (!open) wrap.classList.add('open'); });
   const run = (fn) => async (e) => { e.stopPropagation(); wrap.classList.remove('open'); try { const list = await gatherAll(); if (!list.length) { setMsg(t('nada'), 'err'); return; } await fn(list); } catch (err) { setMsg(errText(err), 'err'); } };
   const menu = el('div', { class: 'csel-menu', style: 'right:0;left:auto;min-width:180px' }, [
+    el('button', { class: 'csel-opt', type: 'button', onclick: run(exportPDF) }, t('pdf')),
     el('button', { class: 'csel-opt', type: 'button', onclick: run(exportXLSX) }, t('excel')),
     el('button', { class: 'csel-opt', type: 'button', onclick: run(exportCSV) }, t('csv')),
     el('button', { class: 'csel-opt', type: 'button', onclick: run(exportTXT) }, t('txt')),
@@ -327,15 +329,31 @@ function tarjeta(r) {
   ]);
 }
 
+/* copiar al portapapeles (con respaldo para navegadores viejos) */
+function doCopy(text, btn, labelOk) {
+  const restore = btn.innerHTML;
+  const ok = () => { btn.innerHTML = labelOk || '✓'; btn.classList.add('ok'); setTimeout(() => { btn.innerHTML = restore; btn.classList.remove('ok'); }, 1200); };
+  const fb = () => { try { const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.left = '-9999px'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); ok(); } catch (_) {} };
+  try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok).catch(fb); else fb(); } catch (_) { fb(); }
+}
+function btnCopiar(getText) {
+  const b = el('button', { class: 'adm-copy', type: 'button', title: t('copiar') }, '⧉');
+  b.addEventListener('click', (e) => { e.stopPropagation(); const txt = typeof getText === 'function' ? getText() : getText; if (txt && txt !== '—') doCopy(txt, b, '✓'); });
+  return b;
+}
+
 /* ---------- ficha ---------- */
 function ficha(r) {
   const c = clasificar(r);
-  const kv = (k, v) => el('div', { class: 'adm-kv' }, [el('span', { class: 'k' }, k), el('span', { class: 'v' }, v == null || v === '' ? '—' : v)]);
+  const kv = (k, v) => { const val = (v == null || v === '') ? '—' : String(v); return el('div', { class: 'adm-kv' }, [el('span', { class: 'k' }, k), el('span', { class: 'v' }, [el('span', { class: 'vx' }, val), val === '—' ? null : btnCopiar(() => val)])]); };
   const sheet = el('div', { class: 'adm-sheet' });
   const cerrar = () => overlay.remove();
   sheet.appendChild(el('button', { class: 'close', type: 'button', 'aria-label': t('cerrar'), onclick: cerrar }, '×'));
   sheet.appendChild(el('h2', {}, `${r.firstName || ''} ${r.lastName || ''}`.trim() || r.ref));
   sheet.appendChild(el('div', { class: 'sub' }, (r.ref || r.id) + ' · ' + fecha(r)));
+  const copyAll = el('button', { class: 'adm-btn adm-copyall', type: 'button' }, t('copiarTodo'));
+  copyAll.addEventListener('click', () => doCopy(candidateText(displayRow(r)), copyAll, t('copiado')));
+  sheet.appendChild(copyAll);
 
   sheet.appendChild(el('div', { class: 'adm-sec' }, [el('h3', {}, t('seccCat')),
     el('div', { style: 'display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.5rem' }, [badgeEstado(c.status), badgeNivel(c.topLevel), badgeWah(r)]),
@@ -379,99 +397,43 @@ function ficha(r) {
   document.body.appendChild(overlay);
 }
 
-/* ---------- modelo de columnas para exportar (valores en ingles, documento corporativo) ---------- */
-function FIELDS() {
+/* ---------- candidato -> objeto de texto (mismas claves que export.js: COLUMNS y SECTIONS) ---------- */
+function displayRow(r) {
   const yn = (b) => b ? 'Yes' : 'No';
-  return [
-    { h: 'Ref', w: 12, v: (r) => r.ref || r.id },
-    { h: 'Received', w: 20, v: (r) => fecha(r) },
-    { h: 'First name', w: 16, v: (r) => r.firstName || '' },
-    { h: 'Last name', w: 16, v: (r) => r.lastName || '' },
-    { h: 'Phone', w: 16, v: (r) => r.phone || '' },
-    { h: 'Email', w: 24, v: (r) => r.email || '' },
-    { h: 'Status', w: 16, v: (r) => (STATUS_LABELS[r.status] || {}).en || '' },
-    { h: 'Level', w: 14, v: (r) => (LEVEL_LABELS[r.level || (r.tags && r.tags.level)] || {}).en || '' },
-    { h: 'Authorized', w: 11, v: (r) => yn(r.authorizedToWork) },
-    { h: 'English', w: 15, v: (r) => Len(INGLES, r.english) },
-    { h: 'Specialties', w: 34, v: (r) => (r.specialties || []).map((s) => Len(OFICIOS, s.trade) + ' (' + Len(ANOS, s.years) + ')').join('; ') },
-    { h: 'Title', w: 16, v: (r) => Len(TITULOS, r.title) },
-    { h: 'Cert. of Qualification', w: 10, v: (r) => yn(r.certOfQualification) },
-    { h: 'WAH', w: 18, v: (r) => wahTextEn(r) },
-    { h: 'WHMIS', w: 10, v: (r) => snEn(r.safety && r.safety.whmis) },
-    { h: '4-Step', w: 10, v: (r) => snEn(r.safety && r.safety.fourstep) },
-    { h: 'Machinery', w: 26, v: (r) => r.operatesMachinery ? ((r.machinery || []).map((m) => Len(MAQUINARIA, m)).join('; ') + (r.machineryList ? ' / ' + r.machineryList : '')) : 'No' },
-    { h: 'Driver licence', w: 10, v: (r) => yn(r.driverLicense) },
-    { h: 'Vehicle', w: 9, v: (r) => yn(r.vehicleAvailable) },
-    { h: 'Travel radius', w: 16, v: (r) => Len(RADIO, r.travelRadius) },
-    { h: 'Union', w: 20, v: (r) => r.union === 'yes' ? ('Yes' + (r.unionName ? ' (' + r.unionName + ')' : '')) : r.union === 'no' ? 'No' : 'Unknown' },
-    { h: 'Availability', w: 16, v: (r) => Len(DISPONIBILIDAD, r.availability) },
-    { h: 'Region', w: 16, v: (r) => Len(ZONAS, r.region) },
-    { h: 'City', w: 16, v: (r) => r.city || '' },
-    { h: 'Other languages', w: 20, v: (r) => (r.otherLanguages || []).map((o) => Len(OTROS_IDIOMAS, o)).join('; ') },
-    { h: 'Stage', w: 14, v: (r) => D.en.pipe[r.pipeline || 'new'] },
-    { h: 'Missing for Ready', w: 26, v: (r) => clasificar(r).missing.map((m) => (MISSING_LABELS[m] || {}).en || m).join('; ') },
-    { h: 'Summary', w: 40, v: (r) => r.summary || '' },
-    { h: 'Source', w: 20, v: (r) => r.utm ? Object.entries(r.utm).map(([k, v]) => k + '=' + v).join(' ') : '' },
-  ];
+  const region = Len(ZONAS, r.region);
+  return {
+    ref: r.ref || r.id, received: fecha(r),
+    firstName: r.firstName || '', lastName: r.lastName || '',
+    phone: r.phone || '', email: r.email || '',
+    status: (STATUS_LABELS[r.status] || {}).en || '',
+    level: (LEVEL_LABELS[r.level || (r.tags && r.tags.level)] || {}).en || '',
+    authorized: yn(r.authorizedToWork), english: Len(INGLES, r.english),
+    specialties: (r.specialties || []).map((s) => Len(OFICIOS, s.trade) + ' (' + Len(ANOS, s.years) + ')').join('; '),
+    title: Len(TITULOS, r.title), coq: yn(r.certOfQualification),
+    wah: wahTextEn(r), whmis: snEn(r.safety && r.safety.whmis), fourstep: snEn(r.safety && r.safety.fourstep),
+    machinery: r.operatesMachinery ? ((r.machinery || []).map((m) => Len(MAQUINARIA, m)).join('; ') + (r.machineryList ? ' / ' + r.machineryList : '')) : 'No',
+    license: yn(r.driverLicense), vehicle: yn(r.vehicleAvailable), travel: Len(RADIO, r.travelRadius),
+    union: r.union === 'yes' ? ('Yes' + (r.unionName ? ' (' + r.unionName + ')' : '')) : r.union === 'no' ? 'No' : 'Unknown',
+    availability: Len(DISPONIBILIDAD, r.availability),
+    region: region, city: r.city || '', location: region + (r.city ? ', ' + r.city : ''),
+    otherLangs: (r.otherLanguages || []).map((o) => Len(OTROS_IDIOMAS, o)).join('; '),
+    stage: D.en.pipe[r.pipeline || 'new'],
+    missing: clasificar(r).missing.map((m) => (MISSING_LABELS[m] || {}).en || m).join('; '),
+    summary: r.summary || '', source: r.utm ? Object.entries(r.utm).map(([k, v]) => k + '=' + v).join(' ') : '',
+  };
 }
+function meta(n) { return { titulo: 'North Peak Construction Alliance Inc. — Candidate Database', sub: `Exported ${new Date().toLocaleString()} — ${n} applicant(s)` }; }
 function fname(ext) { return `north-peak-candidates-${new Date().toISOString().slice(0, 10)}.${ext}`; }
 function descargar(data, mime, name) { const blob = data instanceof Blob ? data : new Blob([data], { type: mime }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
 
-/* CSV (a prueba de inyeccion de formulas) */
-function celda(v) { let s = v == null ? '' : String(v); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; if (/[",\n\r]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"'; return s; }
-function exportCSV(list) {
-  const F2 = FIELDS();
-  const lines = ['North Peak Construction Alliance Inc. — Candidate Database', `Exported ${new Date().toLocaleString()} — ${list.length} applicant(s)`, '', F2.map((f) => celda(f.h)).join(',')];
-  list.forEach((r) => lines.push(F2.map((f) => celda(f.v(r))).join(',')));
-  descargar('﻿' + lines.join('\r\n'), 'text/csv;charset=utf-8;', fname('csv'));
-}
+function exportCSV(list) { descargar(buildCSV(list.map(displayRow)), 'text/csv;charset=utf-8;', fname('csv')); }
+function exportPDF(list) { const J = window.jspdf && window.jspdf.jsPDF; if (!J) { setMsg('PDF library not available.', 'err'); return; } buildPDF(J, list.map(displayRow), meta(list.length)).save(fname('pdf')); }
 
-/* Texto (bloques por candidato, muy legible) */
-function exportTXT(list) {
-  const L2 = [], bar = '='.repeat(70), dash = '-'.repeat(70);
-  L2.push(bar, 'NORTH PEAK CONSTRUCTION ALLIANCE INC.', 'Candidate Database', `Exported ${new Date().toLocaleString()} — ${list.length} applicant(s)`, bar, '');
-  list.forEach((r) => {
-    const c = clasificar(r);
-    L2.push(`#${r.ref || r.id}   ${(r.firstName || '')} ${(r.lastName || '')}`.trim());
-    L2.push(`Status: ${(STATUS_LABELS[c.status] || {}).en || '-'}  |  Level: ${(LEVEL_LABELS[c.topLevel] || {}).en || '-'}`);
-    L2.push(`Received: ${fecha(r)}`);
-    L2.push(`Phone: ${r.phone || '-'}    Email: ${r.email || '-'}`);
-    L2.push(`Authorized to work: ${r.authorizedToWork ? 'Yes' : 'No'}    English: ${Len(INGLES, r.english) || '-'}`);
-    L2.push(`Specialties: ${(r.specialties || []).map((s) => Len(OFICIOS, s.trade) + ' (' + Len(ANOS, s.years) + ')').join(', ') || '-'}`);
-    L2.push(`Title: ${Len(TITULOS, r.title) || '-'}    Cert. of Qualification: ${r.certOfQualification ? 'Yes' : 'No'}`);
-    L2.push(`Safety: WAH ${wahTextEn(r)}, WHMIS ${snEn(r.safety && r.safety.whmis) || '-'}, 4-Step ${snEn(r.safety && r.safety.fourstep) || '-'}`);
-    L2.push(`Machinery: ${r.operatesMachinery ? ((r.machinery || []).map((m) => Len(MAQUINARIA, m)).join(', ') + (r.machineryList ? ' / ' + r.machineryList : '')) : 'No'}`);
-    L2.push(`Licence: ${r.driverLicense ? 'Yes' : 'No'}    Vehicle: ${r.vehicleAvailable ? 'Yes' : 'No'}    Travel: ${Len(RADIO, r.travelRadius) || '-'}`);
-    L2.push(`Union: ${r.union === 'yes' ? ('Yes' + (r.unionName ? ' (' + r.unionName + ')' : '')) : r.union === 'no' ? 'No' : 'Unknown'}    Availability: ${Len(DISPONIBILIDAD, r.availability) || '-'}`);
-    L2.push(`Location: ${Len(ZONAS, r.region) || '-'}${r.city ? ', ' + r.city : ''}`);
-    if ((r.otherLanguages || []).length) L2.push(`Other languages: ${r.otherLanguages.map((o) => Len(OTROS_IDIOMAS, o)).join(', ')}`);
-    if (r.summary) L2.push(`Summary: ${r.summary}`);
-    L2.push(`Stage: ${D.en.pipe[r.pipeline || 'new']}`);
-    const miss = c.missing.map((m) => (MISSING_LABELS[m] || {}).en || m).join(', '); if (miss) L2.push(`Missing for Ready: ${miss}`);
-    if (r.utm && Object.keys(r.utm).length) L2.push(`Source: ${Object.entries(r.utm).map(([k, v]) => k + '=' + v).join(' ')}`);
-    L2.push(dash, '');
-  });
-  descargar(L2.join('\r\n'), 'text/plain;charset=utf-8;', fname('txt'));
-}
+function exportTXT(list) { descargar(buildTXT(list.map(displayRow), meta(list.length)), 'text/plain;charset=utf-8;', fname('txt')); }
 
-/* Excel (.xlsx) con ExcelJS: titulo, cabecera con fondo, bordes, anchos, fila congelada y autofiltro */
 async function exportXLSX(list) {
-  const XLSX = window.ExcelJS;
-  if (!XLSX) { exportCSV(list); setMsg('Excel library not available, exported CSV instead.', 'err'); return; }
-  const F2 = FIELDS(), ncol = F2.length;
-  const wb = new XLSX.Workbook(); wb.creator = 'North Peak Construction Alliance Inc.'; wb.created = new Date();
-  const ws = wb.addWorksheet('Candidates', { views: [{ state: 'frozen', ySplit: 3 }] });
-  const thin = { top: { style: 'thin', color: { argb: 'FFD9E1EC' } }, bottom: { style: 'thin', color: { argb: 'FFD9E1EC' } }, left: { style: 'thin', color: { argb: 'FFD9E1EC' } }, right: { style: 'thin', color: { argb: 'FFD9E1EC' } } };
-  ws.mergeCells(1, 1, 1, ncol);
-  const tcell = ws.getCell(1, 1); tcell.value = 'North Peak Construction Alliance Inc. — Candidate Database'; tcell.font = { bold: true, size: 14, color: { argb: 'FF0E3A5E' } }; tcell.alignment = { vertical: 'middle' }; ws.getRow(1).height = 26;
-  ws.mergeCells(2, 1, 2, ncol);
-  const scell = ws.getCell(2, 1); scell.value = `Exported ${new Date().toLocaleString()}  ·  ${list.length} applicant(s)`; scell.font = { italic: true, size: 10, color: { argb: 'FF6F7D98' } };
-  const hr = ws.getRow(3);
-  F2.forEach((f, i) => { const c = hr.getCell(i + 1); c.value = f.h; c.font = { bold: true, color: { argb: 'FFFFFFFF' } }; c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0E3A5E' } }; c.alignment = { vertical: 'middle', wrapText: true }; c.border = thin; });
-  hr.height = 20;
-  list.forEach((r, ri) => { const row = ws.getRow(4 + ri); F2.forEach((f, i) => { const c = row.getCell(i + 1); c.value = f.v(r); c.alignment = { vertical: 'top', wrapText: false }; c.border = thin; if (ri % 2) c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF4F7FB' } }; }); });
-  F2.forEach((f, i) => { ws.getColumn(i + 1).width = f.w || 16; });
-  ws.autoFilter = { from: { row: 3, column: 1 }, to: { row: 3, column: ncol } };
+  if (!window.ExcelJS) { exportCSV(list); setMsg('Excel library not available; exported CSV instead.', 'err'); return; }
+  const wb = await buildXLSX(window.ExcelJS, list.map(displayRow), meta(list.length));
   const buf = await wb.xlsx.writeBuffer();
   descargar(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), '', fname('xlsx'));
 }

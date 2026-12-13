@@ -120,7 +120,14 @@ table.adm tbody tr:last-child td { border-bottom: 0; }
 .adm-sec h3 { font-family: var(--ad-fmono); font-size: .71rem; letter-spacing: .11em; text-transform: uppercase; color: var(--ad-gold); margin: 0 0 .5rem; }
 .adm-kv { display: grid; grid-template-columns: 1fr 1.3fr; gap: .35rem .9rem; }
 .adm-kv .k { color: var(--ad-mut); font-size: .88rem; }
-.adm-kv .v { color: var(--ad-txt); font-weight: 600; font-size: .9rem; }
+.adm-kv .v { color: var(--ad-txt); font-weight: 600; font-size: .9rem; display: flex; align-items: center; gap: .5rem; justify-content: space-between; }
+.adm-kv .v .vx { min-width: 0; overflow-wrap: anywhere; }
+.adm-copy { flex: 0 0 auto; border: 0; background: transparent; color: var(--ad-faint); cursor: pointer; font-size: .85rem; line-height: 1; padding: 3px 6px; border-radius: 6px; opacity: .45; transition: opacity .12s, color .12s, background .12s; }
+.adm-kv:hover .adm-copy { opacity: 1; }
+.adm-copy:hover { color: var(--ad-gold); background: rgba(255,255,255,.07); }
+.adm-copy.ok { color: #49d08b; opacity: 1; }
+.adm-copyall { margin: .2rem 0 .4rem; }
+.adm-copyall.ok { border-color: #49d08b; color: #49d08b; }
 .adm-pipe { display: flex; flex-wrap: wrap; gap: .4rem; }
 .adm-pipe button { min-height: 38px; padding: .3rem .8rem; border: 1.5px solid var(--ad-line2); background: transparent; color: var(--ad-txt); border-radius: 999px; font-weight: 600; cursor: pointer; font-size: .85rem; font-family: var(--ad-fbody); }
 .adm-pipe button.on { background: var(--ad-gold); color: #1b1503; border-color: var(--ad-gold); }
