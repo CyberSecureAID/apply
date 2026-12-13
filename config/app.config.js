@@ -10,8 +10,10 @@
 export const BRAND = {
   nombre: 'North Peak',
   nombreLegal: 'North Peak Construction Alliance Inc.',
-  // Logo opcional: ruta a una imagen en assets/img/ (ej. 'assets/img/logo.svg'). Vacio = se usa el nombre en texto.
-  logo: '',
+  // Logo opcional: ruta a una imagen en assets/img/. Vacio = se usa el nombre en texto.
+  logo: 'assets/img/logo-mark.png',
+  // Portada (tarjeta de presentacion) para la pantalla de bienvenida. WebP sin fondo. Vacio = sin portada.
+  banner: 'assets/img/banner.webp',
   // Prefijo de la referencia que ve el candidato (ej. NP-7F3K2A).
   refPrefijo: 'NP',
   // Correo corporativo que recibe el aviso de cada solicitud (Fase 3). Dejalo vacio hasta tenerlo.
