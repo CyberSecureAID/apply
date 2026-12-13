@@ -4,7 +4,7 @@
  * MODO DEMO: arma el payload (con la MISMA forma del modelo de datos), lo deja en consola y muestra la
  * pantalla de exito con una referencia. Asi puedes probar todo el recorrido sin servidor.
  */
-import { BRAND, MODO_DEMO } from '../../config/app.config.js?v=2';
+import { BRAND, MODO_DEMO } from '../../config/app.config.js?v=3';
 import { T, PRIVACIDAD } from '../../config/i18n.js?v=3';
 import {
   OFICIOS, ANOS, ZONAS, INGLES, OTROS_IDIOMAS, RADIO, TITULOS,
@@ -96,7 +96,7 @@ function pasos() {
 const SEC_KEY = { about: 'secAbout', exp: 'secExp', safety: 'secSafety', more: 'secMore', finish: 'secFinish' };
 function secName(p) { return p && p.sec ? tr(SEC_KEY[p.sec]) : ''; }
 function wordmark() {
-  if (BRAND.logo) return el('span', { class: 'wordmark' }, [el('img', { src: BRAND.logo, alt: BRAND.nombre || 'North Peak', style: 'height:26px;width:auto' }), BRAND.nombre || 'North Peak']);
+  if (BRAND.logo) return el('span', { class: 'wordmark' }, [el('img', { src: BRAND.logo, alt: BRAND.nombre || 'North Peak', style: 'height:26px;width:auto', onerror: function () { this.remove(); } }), BRAND.nombre || 'North Peak']);
   return el('span', { class: 'wordmark' }, BRAND.nombre || 'North Peak');
 }
 function setLang(l) { if (l === lang) return; lang = l; document.documentElement.lang = lang; guardar(); render(); }
@@ -165,6 +165,7 @@ function navBar(paso) {
 const RENDER = {
   intro(b) {
     const w = el('div', { class: 'intro-wrap' });
+    if (BRAND.banner) w.appendChild(el('img', { class: 'intro-hero', src: BRAND.banner, alt: BRAND.nombreLegal || BRAND.nombre || 'North Peak Construction Alliance', onerror: function () { this.remove(); } }));
     w.appendChild(el('h1', { class: 'q-title' }, tr('bienvenidaTitulo')));
     w.appendChild(el('p', { class: 'lead' }, tr('bienvenidaTexto')));
     const g = leerGuardado();
@@ -469,7 +470,7 @@ async function enviar() {
  * guarda en Firestore (idempotente por subId). El SDK de Firebase solo se carga aqui, nunca en demo. */
 async function guardarSolicitud(data, subId) {
   if (MODO_DEMO) { console.log('[North Peak · DEMO] solicitud (no enviada):', data); return; }
-  const { guardarCandidato } = await import('./firebase-init.js?v=1');
+  const { guardarCandidato } = await import('./firebase-init.js?v=2');
   await guardarCandidato(data, subId);
 }
 

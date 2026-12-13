@@ -2,11 +2,11 @@
  * candidatos paginando de 50 en 50 (no carga toda la base), clasifica los pendientes, deja ver la ficha
  * con pipeline y notas, y exporta a CSV a prueba de inyeccion de formulas. Todo lo sensible lo protegen
  * las reglas de Firestore: aqui solo entra quien este en /admins. */
-import { initFirebase, getAuthMod } from './firebase-init.js?v=1';
+import { initFirebase, getAuthMod } from './firebase-init.js?v=2';
 import { clasificar, evaluarWah } from './classify.js?v=1';
 import { STATUS_LABELS, LEVEL_LABELS, MISSING_LABELS } from '../../config/rules.js?v=1';
 import { OFICIOS, ZONAS, INGLES, OTROS_IDIOMAS, RADIO, DISPONIBILIDAD, TITULOS, ANOS, MAQUINARIA, CERTS_OPCIONALES } from '../../config/trades.js?v=3';
-import { BRAND } from '../../config/app.config.js?v=2';
+import { BRAND } from '../../config/app.config.js?v=3';
 
 const PAG = 50;
 let F = null, user = null, lang = 'en';
